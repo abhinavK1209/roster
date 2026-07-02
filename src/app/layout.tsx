@@ -17,15 +17,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="font-sans antialiased">
-        <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/85 backdrop-blur-xl">
-          <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4" aria-label="Main navigation">
-            <Link href="/" className="flex items-center gap-3 font-black tracking-tight">
-              <span className="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-electric to-coral text-sm text-white">RH</span>
-              <span>NBA Roster Hub</span>
+        <header className="sticky top-0 z-50 border-b bg-background">
+          <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4" aria-label="Main navigation">
+            <Link href="/" className="group flex min-w-0 items-center gap-3 font-black tracking-tight">
+              <span className="grid size-10 shrink-0 place-items-center rounded-md border bg-card text-sm text-primary">
+                RH
+              </span>
+              <span className="truncate">NBA Roster Hub</span>
             </Link>
-            <div className="flex items-center gap-1 text-sm text-slate-300">
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
               {links.map(([href, label]) => (
-                <Link key={href} href={href} className="rounded-lg px-3 py-2 transition hover:bg-white/10 hover:text-white">
+                <Link key={href} href={href} className="rounded-md px-3 py-2 transition-colors hover:bg-accent hover:text-accent-foreground">
                   {label}
                 </Link>
               ))}
@@ -33,8 +35,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </nav>
         </header>
         <main className="mx-auto min-h-[calc(100vh-132px)] max-w-7xl px-5 py-10">{children}</main>
-        <footer className="border-t border-white/10 px-5 py-6 text-center text-sm text-slate-500">
-          NBA Roster Hub · Manually refreshed, locally generated data
+        <footer className="border-t px-5 py-6 text-center text-sm text-muted-foreground">
+          NBA Roster Hub | Manually refreshed, locally generated data
         </footer>
       </body>
     </html>

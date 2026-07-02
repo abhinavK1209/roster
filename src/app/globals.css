@@ -4,6 +4,21 @@
 
 :root {
   color-scheme: dark;
+  --background: 24 8% 9%;
+  --foreground: 38 28% 92%;
+  --card: 24 7% 12%;
+  --card-foreground: 38 28% 92%;
+  --primary: 34 70% 53%;
+  --primary-foreground: 24 8% 9%;
+  --secondary: 24 6% 18%;
+  --secondary-foreground: 38 28% 92%;
+  --muted: 24 6% 18%;
+  --muted-foreground: 33 10% 62%;
+  --accent: 24 6% 18%;
+  --accent-foreground: 38 28% 92%;
+  --border: 24 7% 23%;
+  --input: 24 7% 23%;
+  --ring: 34 70% 53%;
 }
 
 * {
@@ -11,17 +26,15 @@
 }
 
 html {
-  background: #07111f;
+  background: hsl(var(--background));
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  color: #eef6ff;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(53, 167, 255, .18), transparent 32rem),
-    radial-gradient(circle at 100% 25%, rgba(255, 90, 95, .12), transparent 28rem),
-    #07111f;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
 }
 
 a {
@@ -29,16 +42,27 @@ a {
 }
 
 ::selection {
-  color: #07111f;
-  background: #7dd3fc;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
 }
 
 @layer components {
-  .panel {
-    @apply rounded-2xl border border-white/10 bg-panel/80 shadow-glow backdrop-blur;
+  .control {
+    @apply rounded-md border border-input bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring;
   }
 
-  .control {
-    @apply rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-electric/70 focus:ring-2 focus:ring-electric/20;
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
   }
 }

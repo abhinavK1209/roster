@@ -1,8 +1,12 @@
+import { Card, CardContent } from "@/components/ui/card";
+
 export function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="panel p-5">
-      <p className="text-xs font-bold uppercase tracking-[.18em] text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-black tracking-tight text-white">{value}</p>
-    </div>
+    <Card>
+      <CardContent className="p-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
+      </CardContent>
+    </Card>
   );
 }

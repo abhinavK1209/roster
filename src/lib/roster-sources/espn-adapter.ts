@@ -1,12 +1,16 @@
 import * as cheerio from "cheerio";
+import { execFile } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { promisify } from "node:util";
 import type { RosterSourceAdapter } from "./source-adapter";
 import { TEAM_DIRECTORY } from "./team-directory";
 import type { Player, Team, TeamSeed } from "./types";
 
 const USER_AGENT = "NBA-Roster-Hub/1.0 (manual educational roster refresh; respectful rate limiting)";
 const CACHE_DIR = path.join(process.cwd(), ".cache", "rosters");
+const SCRAPLING_FETCHER = path.join(process.cwd(), "scripts", "scrapling-fetch.py");
+const execFileAsync = promisify(execFile);
 
 function clean(value?: string) {
   const result = value?.replace(/\s+/g, " ").trim();
@@ -22,23 +26,54 @@ function playerId(team: TeamSeed, name: string) {
     .replace(/(^-|-$)/g, "");
 }
 
+function isUsableRosterHtml(html: string) {
+  return html.length > 10_000 && html.includes("/nba/player/");
+}
+
+async function fetchWithScrapling(team: TeamSeed) {
+  const mode = process.env.SCRAPLING_FETCH_MODE ?? "auto";
+  const { stdout } = await execFileAsync("python3", [SCRAPLING_FETCHER, team.sourceUrl, "--mode", mode], {
+    encoding: "buffer",
+    maxBuffer: 10 * 1024 * 1024,
+    timeout: 60_000
+  });
+  return stdout.toString("utf8");
+}
+
+async function fetchWithNativeFetch(team: TeamSeed) {
+  const response = await fetch(team.sourceUrl, {
+    headers: { "user-agent": USER_AGENT, accept: "text/html" },
+    signal: AbortSignal.timeout(20_000)
+  });
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  return response.text();
+}
+
 async function getHtml(team: TeamSeed) {
   await mkdir(CACHE_DIR, { recursive: true });
   const cachePath = path.join(CACHE_DIR, `${team.id}.html`);
 
   try {
     const cached = await readFile(cachePath, "utf8");
-    if (cached.length > 1000) return cached;
+    if (isUsableRosterHtml(cached)) return cached;
   } catch {
     // A missing development cache is expected.
   }
 
-  const response = await fetch(team.sourceUrl, {
-    headers: { "user-agent": USER_AGENT, accept: "text/html" },
-    signal: AbortSignal.timeout(20_000)
-  });
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-  const html = await response.text();
+  let html: string;
+  try {
+    html = await fetchWithScrapling(team);
+  } catch (error) {
+    console.warn(
+      `Scrapling backend failed for ${team.fullName}; falling back to native fetch. ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+    html = await fetchWithNativeFetch(team);
+  }
+  if (!isUsableRosterHtml(html)) {
+    throw new Error("Downloaded page did not include roster player links; existing cache was left unchanged.");
+  }
   await writeFile(cachePath, html, "utf8");
   return html;
 }
@@ -72,7 +107,7 @@ function parseRoster(html: string, team: TeamSeed): Player[] {
 }
 
 export class EspnRosterAdapter implements RosterSourceAdapter {
-  readonly name = "ESPN public team roster pages";
+  readonly name = "ESPN public team roster pages via Scrapling backend";
 
   getTeams() {
     return TEAM_DIRECTORY;
